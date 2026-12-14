@@ -30,6 +30,12 @@
 .. automodule:: game.game
    :members:
 
+Картинки
+--------
+
+.. automodule:: game.sprites
+   :members:
+
 Отрисовка
 ---------
 
