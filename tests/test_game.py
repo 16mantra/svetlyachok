@@ -2,8 +2,11 @@
 
 import unittest
 
+import pygame
+
 from game.game import Game
-from game.settings import HEIGHT
+from game.player import Player
+from game.settings import DROP_POINTS, HEIGHT
 
 
 class TestGame(unittest.TestCase):
@@ -39,6 +42,28 @@ class TestGame(unittest.TestCase):
         fast.update(1 / 60, 1)
         slow.update(1 / 60, 1)
         self.assertGreater(fast.player.x, slow.player.x)
+
+    def land_on(self, leaf):
+        """Поставить светлячка чуть выше листа, падающим вниз."""
+        player = self.game.player
+        player.x = leaf.centerx - Player.SIZE / 2
+        player.y = leaf.top - Player.SIZE - 2
+        player.vy = 200
+
+    def test_dry_leaf_breaks(self):
+        leaf = self.game.leaves[1]
+        leaf.kind = "dry"
+        self.land_on(leaf)
+        self.game.update(1 / 60, 0)
+        self.assertNotIn(leaf, self.game.leaves)
+        self.assertLess(self.game.player.vy, 0)
+
+    def test_drop_gives_points(self):
+        self.game.field.drops = [pygame.Rect(self.game.player.rect.center, (14, 14))]
+        self.game.update(1 / 60, 0)
+        self.assertEqual(self.game.drops_collected, 1)
+        self.assertGreaterEqual(self.game.score, DROP_POINTS)
+        self.assertEqual(self.game.result()["drops"], 1)
 
     def test_fall_costs_attempt(self):
         self.game.player.y = HEIGHT + 10

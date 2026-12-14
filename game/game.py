@@ -2,6 +2,8 @@
 
 Светлячок сам подпрыгивает, когда приземляется на лист.
 Игрок двигает его влево и вправо. Упал вниз — потратил попытку.
+Капли росы дают дополнительные очки, сухие листья ломаются после прыжка,
+а некоторые листья качаются из стороны в сторону.
 """
 
 import random
@@ -9,7 +11,7 @@ from datetime import datetime
 
 from game.mechanics import LeafField, camera_shift, find_landing
 from game.player import Player
-from game.settings import DIFFICULTIES, HEIGHT
+from game.settings import DIFFICULTIES, DROP_POINTS, HEIGHT
 
 
 class Game:
@@ -36,6 +38,7 @@ class Game:
         self.attempts_left = attempts
         self.score = 0
         self.best_height = 0
+        self.drops_collected = 0
         self.started_at = datetime.now()
         self.game_over = False
         self.new_round()
@@ -44,6 +47,11 @@ class Game:
     def leaves(self) -> list:
         """Листья на экране."""
         return self.field.leaves
+
+    @property
+    def drops(self) -> list:
+        """Капли росы на экране."""
+        return self.field.drops
 
     def new_round(self) -> None:
         """Начать попытку: стартовый лист внизу и светлячок на нём."""
@@ -65,11 +73,18 @@ class Game:
         player = self.player
         player.move(direction, dt)
         player.fall(dt)
+        self.field.update(dt)
 
         leaf = find_landing(player, self.leaves)
         if leaf is not None:
             player.y = leaf.top - Player.SIZE
             player.jump()
+            if leaf.kind == "dry":
+                self.field.break_leaf(leaf)
+
+        collected = self.field.collect_drops(player.rect)
+        self.drops_collected += collected
+        self.score += collected * DROP_POINTS
 
         shift = camera_shift(player)
         if shift:
@@ -108,4 +123,5 @@ class Game:
             "attempts_used": self.attempts - self.attempts_left,
             "score": self.score,
             "best_height_m": max(self.best_height, int(self.round_height // 10)),
+            "drops": self.drops_collected,
         }
