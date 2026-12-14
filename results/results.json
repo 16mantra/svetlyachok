@@ -1,0 +1,22 @@
+[
+  {
+    "player": "Игрок",
+    "date": "2026-12-14 12:27:53",
+    "difficulty": "normal",
+    "speed": 1.0,
+    "attempts": 3,
+    "attempts_used": 0,
+    "score": 348,
+    "best_height_m": 348
+  },
+  {
+    "player": "Игрок",
+    "date": "2026-12-14 12:34:08",
+    "difficulty": "normal",
+    "speed": 1.0,
+    "attempts": 3,
+    "attempts_used": 3,
+    "score": 49,
+    "best_height_m": 49
+  }
+]
