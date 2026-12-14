@@ -5,7 +5,7 @@ import os
 import tempfile
 import unittest
 
-from game.results import load_results, save_result
+from game.results import best_score, load_results, save_result
 
 
 class TestResults(unittest.TestCase):
@@ -39,6 +39,15 @@ class TestResults(unittest.TestCase):
         save_result({"player": "Арсен"}, self.path)
         with open(self.path, encoding="utf-8") as file:
             self.assertIn("Арсен", file.read())
+
+    def test_best_score_of_player(self):
+        save_result({"player": "Арсен", "score": 50}, self.path)
+        save_result({"player": "Арсен", "score": 120}, self.path)
+        save_result({"player": "Женя", "score": 300}, self.path)
+        self.assertEqual(best_score(self.path, "Арсен"), 120)
+
+    def test_best_score_new_player(self):
+        self.assertEqual(best_score(self.path, "Новичок"), 0)
 
 
 if __name__ == "__main__":

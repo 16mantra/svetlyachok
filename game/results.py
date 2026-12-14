@@ -25,3 +25,10 @@ def save_result(result: dict, path: str) -> None:
         os.makedirs(folder, exist_ok=True)
     with open(path, "w", encoding="utf-8") as file:
         json.dump(results, file, ensure_ascii=False, indent=2)
+
+
+def best_score(path: str, player: str) -> int:
+    """Лучший результат игрока из сохранённых игр (0, если он ещё не играл)."""
+    scores = [result.get("score", 0) for result in load_results(path)
+              if result.get("player") == player]
+    return max(scores, default=0)
